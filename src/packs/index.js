@@ -79,3 +79,4 @@ import './citymap.js';   // THE CITY MAP + compass breadcrumb — full-city card
 import './trail-discovery.js';   // TRAIL MICRO-DISCOVERY — plaques, gull huddles, painted rocks, shell/feather picks, bench sit spots (task 121)
 import './lake-moods.js';   // LAKE MOODS — date-seeded fog / warm-drizzle / firefly nights over the canon dusk; imports LAST so every cell exists (task 090)
 import './welcome-back.js';   // "BACK ALREADY?" — the once-a-day welcome-back card; imports after lake-moods so it reads that mood (task 105)
+import './evening-life.js';   // THE PACING DIRECTOR — a rabbit, sparrows or monarchs turn up when a stretch has gone quiet; asks for nothing

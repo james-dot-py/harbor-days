@@ -4,6 +4,7 @@ import { scene, rng, rand, toon, bmat, curveMat, gmap, pip } from './core.js';
 import { LAND, COAST_CORNER, buildSegs, tierProfile, profileTotal } from './coast.js';
 import { collide, walkRects, deckMeshes } from './props.js';
 import { createChibi } from './character.js';
+import { lawnMat } from './look.js';
 import * as CH from './data/chicago.js';
 
 // =====================================================================
@@ -607,7 +608,7 @@ function buildChevron(){
 function buildGolf(POSTS,RAILS){
   const G=CH.GOLF,b=G.bounds;
   // fairway sheet
-  const fw=new THREE.Mesh(new THREE.PlaneGeometry(b.x1-b.x0,b.z1-b.z0),toon(G.fairway,{}));
+  const fw=new THREE.Mesh(new THREE.PlaneGeometry(b.x1-b.x0,b.z1-b.z0),lawnMat(G.fairway,true));
   fw.rotation.x=-Math.PI/2;fw.position.set((b.x0+b.x1)/2,0.03,(b.z0+b.z1)/2);scene.add(fw);
   const IM=new THREE.Matrix4(),IQ=new THREE.Quaternion(),IS=new THREE.Vector3(),IV=new THREE.Vector3();
   const flatQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0));

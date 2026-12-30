@@ -28,6 +28,7 @@ import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { scene, toon, bmat } from '../core.js';
 import { onWorldReady, registerUpdate, makeNPC, addInteraction, toast } from '../framework.js';
+import { lawnMat } from '../look.js';
 import * as CH from '../data/chicago.js';
 
 const H = CH.CRICKET_HILL;
@@ -77,7 +78,7 @@ onWorldReady(() => {
       pos.setY(i, hAt(wx, wz));
     }
     g.computeVertexNormals();
-    const mesh = new THREE.Mesh(g, toon(H.grass, {}));
+    const mesh = new THREE.Mesh(g, lawnMat(H.grass));   // same light + wind as the lawn it rises from
     mesh.position.set(H.cx, 0.02, H.cz);
     scene.add(mesh);
   }

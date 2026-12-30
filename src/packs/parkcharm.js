@@ -25,7 +25,7 @@
 //  determinism (towel/flower placement) is preserved.
 // =====================================================================
 import * as THREE from 'three';
-import { onWorldReady } from '../framework.js';
+import { onWorldReady, addSitSpot } from '../framework.js';
 import { scene, toon, bmat, curveMat, gmap, pip } from '../core.js';
 import { LAND } from '../coast.js';
 import { pathSamples, mainCurve } from '../paths.js';
@@ -145,6 +145,7 @@ onWorldReady(()=>{
     for(const ly of [0.95,1.14]){ placeMat(_M,b.x,b.z,b.ry,0,ly,-0.27,-0.13); back.setMatrixAt(bi++,_M); }   // 2 leaned back slats
     for(const lx of [-0.95,0.95]){ placeMat(_M,b.x,b.z,b.ry,lx,0.31,0,0); legs.setMatrixAt(li++,_M); }        // 2 iron end frames
     collide(b.x,b.z,0.9);
+    addSitSpot({x:b.x,z:b.z,ry:b.ry,y:0.1,r:1.7,label:'sit and look at the lake'});   // every bench is a bench: these were set dressing next to the wooden ones you could use
   }
   seat.instanceMatrix.needsUpdate=back.instanceMatrix.needsUpdate=legs.instanceMatrix.needsUpdate=true;
   scene.add(seat,back,legs);

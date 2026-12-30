@@ -44,7 +44,28 @@ unprompted"); until then everything stays in this repo. Photo mode: explicitly r
   import line in `src/packs/index.js`. Packs do all setup inside `onWorldReady`,
   import anything, edit nothing shared.
 - `src/main.js` — build order, player/walkability, main loop, start wiring.
+- `src/look.js` — THE LIGHT. One grade patched into three's toon shader (exposure +
+  highlight shoulder), cached sun shadows, `lawnMat()` and the shared wind. Author
+  colors at their real value: do NOT pre-darken them to dodge blow-out any more
+  (task 075's sand did), and never add a second light rig in a pack.
+- `src/grass.js` — GPU grass around the player. Where it may grow is read off the
+  rendered scene at load, so any path/plaza/prop you build masks itself; the park-green
+  `lawnMat()` sheet is the only one it grows on. `grassAt(x,z)` is the pack-facing query.
+- `src/hud.js` — progressive HUD (controls appear when they first mean something;
+  all of it fades while seated). `src/quality.js` — adaptive quality, steps down only.
+- `src/packs/evening-life.js` — the pacing director (see Pacing).
 - `src/fx.js`, `src/audio.js`, `src/input.js`, `src/minimap.js` — as named.
+
+## Pacing (the design bar)
+
+This is a relaxing game. The pulse is things to NOTICE, not things to do:
+- ~7 s  the world stirs: a gust crosses the grass. Ambient, no input.
+- ~20 s someone small turns up, but only when it is quiet (evening-life.js).
+- ~40 s a place worth walking to: people, plaques, benches, landmarks.
+- 3-5 min a small payoff: a favor, a hat, a stop on the L.
+Never fill a gap with a prompt, a toast, a timer or a reward. Quiet is content.
+`node tools/pacing.mjs` measures it on the real trail; notice gaps should stay
+under ~40 s and should never reach zero.
 
 ## Hard constraints (do not regress)
 
