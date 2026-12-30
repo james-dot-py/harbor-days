@@ -11,6 +11,10 @@ import { FX, DUST, PASTELS, fw, rockets, scheduled, boomLights, setType, updateF
 import { initAudio, audioDbg, audioCtx, installAudioResumeNet, sStep, stepDbg, sLand, landDbg, rustleDbg, sChime, sPop, updateAmbience } from './audio.js';
 import { initRustle, updateRustle, rustleStats } from './rustle.js';
 import { cam, keys, joy, jump, initInput, updateCam } from './input.js';
+import { initLook, updateLook } from './look.js';
+import { initGrass } from './grass.js';
+import { initHud, updateHud } from './hud.js';
+import { initQuality, updateQuality } from './quality.js';
 import { initOnboarding, updateOnboarding } from './onboard.js';
 import { initFirstPress, updateFirstPress } from './firstpress.js';
 import { initNaming, updateNaming } from './naming.js';
@@ -18,8 +22,8 @@ import { initSettings } from './settings.js';
 import { initAvatarSelect, updateAvatarSelect } from './avatarselect.js';
 import { mmInit, mmDraw, initMinimapToggle } from './minimap.js';
 import * as CH from './data/chicago.js';
-import { worldReady, runUpdates, state, setIdleGroundProbe, cameraOwner } from './framework.js';
-import { beginCellCapture, endCellCapture, mergeCellStatic, getCell, cellWalk, cellSurf, cellClamp, cellKind, allCells } from './cells.js';
+import { worldReady, runUpdates, state, setIdleGroundProbe, cameraOwner, isSitting } from './framework.js';
+import { beginCellCapture, endCellCapture, mergeCellStatic, getCell, cellWalk, cellSurf, cellClamp, cellKind, allCells, activeCell } from './cells.js';
 import './packs/index.js';   // content packs (side-effect); loaded before world build
 
 // ---- dev/debug URL params (harmless in prod build) ----
@@ -237,6 +241,9 @@ initAvatarSelect();   // task 089: apply the saved/?avatar= rig before frame 1 (
 const _tp0=performance.now();
 worldReady(player);
 initRustle(RUSTLE_MESHES);   // 109: hash the brushable tuft/flower positions into the static rustle grid (zero rng — reads matrices only)
+window.__hd.grass=initGrass();                 // after the whole world exists: the lawn mask is read off the real scene
+initQuality();
+initLook();                  // sun shadows + the shared wind clock
 window.__hd.player=player;   // debug/tools only: live player handle (act.mjs E2E reads coords / teleports within a cell)
 window.__hd.input={joy,cam}; // debug/tools only: steering-bot access (062 hold-forward crossing assertions)
 window.__hd.setTrap=r=>{TRAP_TEST=r||null;}; // debug/tools only: inject a synthetic non-walk block to verify the anti-trap escape (issue 025)
@@ -285,6 +292,7 @@ window.__hd.camCtl=camCtl;   // debug/tools only: tools set snap=true after a __
 window.__hd.camDbg=()=>({own:cameraOwner(),fov:camera.fov,
   x:camera.position.x,y:camera.position.y,z:camera.position.z,
   qx:camera.quaternion.x,qy:camera.quaternion.y,qz:camera.quaternion.z,qw:camera.quaternion.w});
+let restAmt=0;   // 0→1 while seated: the camera eases back and down to the horizon
 let assistAmt=0,introT=0;   // introT 1→0: start-of-game camera swoop (skipped in ?play=1)
 let stepT=0,sparkT=0;
 let last=performance.now();
@@ -301,6 +309,7 @@ function frame(now){
   // player ever sees. camCtl.snap hid it whenever it landed on frame 1 exactly
   // (camPos==camTarget makes any alpha a no-op), which is why it read as a rare
   // flake rather than a bug. It also started game.tNow seconds in the past.
+  updateQuality(now);
   const dt=clamp((now-last)/1000||0.016,0,0.05);last=now;game.tNow+=dt;
   const t=game.tNow;
 
@@ -506,6 +515,8 @@ function frame(now){
   assistAmt=lerp(assistAmt,showTgt,1-Math.exp(-3*dt));
   let effP=lerp(cam.pitch,-0.3,assistAmt),effD=cam.dist+assistAmt*1.6;
   effP+=jphys.landPitch;jphys.landPitch*=Math.exp(-20*dt);   // 109: landing camera settle (~50 ms; 0 at rest, so no baseline shift)
+  restAmt=lerp(restAmt,isSitting()?1:0,1-Math.exp(-(isSitting()?0.55:3)*dt));
+  if(restAmt>0.001){effP-=0.15*restAmt;effD+=2.6*restAmt}   // sit down and the view opens up
   if(!game.running){effP=0.30;effD=17}   // title-screen establishing shot behind the
   // translucent card (task 035) — ?play=1 runs runStart before the first frame,
   // so tooling/baseline framings never see this
@@ -608,6 +619,7 @@ function frame(now){
   updateFogCull(dt);      // hide fully-fogged meshes (pixel-neutral draw-call cut)
   updateOnboarding(dt);   // touch coach marks — after runUpdates so state.distanceWalked/interactionsUsed are current
   updateFirstPress(dt);   // task 108: teach the first E/tap press (desktop+touch) — after updateOnboarding so it defers to the walk/look marks
+  updateHud(dt);          // progressive + restful HUD (hud.js)
   updateNaming(dt);       // task 087: name-your-mayor card, once, after the coach marks
   updateAvatarSelect(dt); // task 089: first-play avatar picker (before naming) + its turntable
 
@@ -616,6 +628,7 @@ function frame(now){
     if(s!==dbgHud.last){h.textContent=s;dbgHud.last=s;}}  // skip identical writes — a text selection survives while standing still
 
   mmDraw(dt,player);
+  updateLook(dt,player.x,player.z,Math.sin(cam.yaw),Math.cos(cam.yaw),activeCell());
   renderer.render(scene,camera);
   perfS.n++;if(perfS.n>=60){if(perfS.mark)perfS.fps=perfS.n*1000/(now-perfS.mark);perfS.mark=now;perfS.n=0}
 }
@@ -628,14 +641,13 @@ function runStart(){
   $('title').classList.add('hide');
   $('pill').style.display='flex';setType(0);
   $('mini').style.display='block';
-  if(!QUIET){
+  initHud();
+  if(!QUIET&&!document.body.classList.contains('touch')){   // touch learns from the ghost thumbs + the first-press pill; a text bar on top of them was noise
     const h=$('hint');h.style.display='block';
     // touch: walk + look are NOT listed — the coach marks teach those by doing
     // (task 077), and the full seven-item line was too long to fit a phone at
     // all. What is left is the stuff no ghost thumb can mime.
-    h.textContent=document.body.classList.contains('touch')
-      ?'⬆️ jump · ✋ interact · 📖 journal · ✨ type · 🎆 launch'
-      :'WASD move · SPACE jump · Z/C orbit · SHIFT run · E interact · B tote · J journal · 1–4 firework · F launch';
+    h.textContent='WASD walk · drag to look · E say hi · F fireworks · ? for the rest';
     setTimeout(()=>h.classList.add('hide'),9000);
   }
   $('btnHelp').style.display='flex';   // the hint auto-hides; the "?" button is the permanent way back

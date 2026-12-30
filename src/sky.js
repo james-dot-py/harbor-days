@@ -11,10 +11,12 @@ export function buildSky(){
   scene.add(skyGroup);
   {
     const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
-      uniforms:{top:{value:new THREE.Color(0x30407e)},mid:{value:new THREE.Color(0x8f74ba)},hor:{value:new THREE.Color(0xffb98a)}},
+      uniforms:{top:{value:new THREE.Color(0x30407e)},mid:{value:new THREE.Color(0x8f74ba)},hor:{value:new THREE.Color(0xffb98a)},sd:{value:new THREE.Vector3(-62,12.5,30).normalize()}},
       vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-      fragmentShader:`varying vec3 vP;uniform vec3 top;uniform vec3 mid;uniform vec3 hor;
-        void main(){float h=normalize(vP).y;vec3 c=mix(hor,mid,smoothstep(0.0,0.3,h));c=mix(c,top,smoothstep(0.24,0.72,h));gl_FragColor=vec4(c,1.0);}`});
+      fragmentShader:`varying vec3 vP;uniform vec3 top;uniform vec3 mid;uniform vec3 hor;uniform vec3 sd;
+        void main(){vec3 n=normalize(vP);float h=n.y;vec3 c=mix(hor,mid,smoothstep(0.0,0.3,h));c=mix(c,top,smoothstep(0.24,0.72,h));
+          float s=max(dot(n,sd),0.0);                 // the low western sun the shadows come from: wide bloom, soft disc
+          c+=vec3(1.0,0.62,0.30)*0.34*pow(s,7.0);c=mix(c,vec3(1.0,0.95,0.80),min(1.0,smoothstep(0.99900,0.99925,s)*0.95+0.42*pow(s,260.0)));gl_FragColor=vec4(c,1.0);}`});
     const sky=new THREE.Mesh(new THREE.SphereGeometry(420,24,16),skyMat);sky.renderOrder=-10;skyGroup.add(sky);
 
     const N=380,pos=new Float32Array(N*3);

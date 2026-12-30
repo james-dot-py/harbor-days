@@ -1269,4 +1269,15 @@ few turns to find; keep each to one line of symptom + fix.
   still reporting `fov 26.00/26` (it reached the zoom; only the per-frame delta
   blew). Elevated d-ang on EVERY beat in the same run is the tell. Re-run before
   believing it; if it repeats on a warm run, it is real.
-
+- r128 does not re-key a material's program on `instanceColor`: ONE material shared
+  by an InstancedMesh with colors and one without throws `isInterleavedBufferAttribute
+  of null` in setupVertexAttributes, and the frame goes black (grass.js mask pass).
+- A CACHED shadow map holds the shadow of anything that was standing there when it
+  was drawn. look.js drops `castShadow` from any mesh whose matrix or instance buffer
+  changes between scans; a new mover is self-healing within ~2.5 s.
+- Shader-time effects make tooling shots unstable. look.js freezes wind under
+  `?quiet=1`; anything new driven by `U_TIME` gets that for free, anything on its own
+  clock does not.
+- walkprobe checks walkability, not that the ground is DRAWN: a deleted ground mesh
+  (the dog-beach sand, lost to a mid-line `//` comment) passed 1848/1848. After any
+  edit to a ground builder, look at a shot of that ground.

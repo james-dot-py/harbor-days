@@ -276,6 +276,9 @@ export function addInteraction({x,z,r,label,onUse,priority=0}){
   _interactions.push(h);
   return h;
 }
+// interactionList() — read-only view of the live interaction registry (same
+// contract as npcList): the pacing audit and the evening-life pack read it.
+export function interactionList(){return _interactions;}
 function hidePrompt(){
   elPrompt.style.display='none';
   elPrompt.classList.remove('pressed');   // drop any touch pressed-state
@@ -758,6 +761,7 @@ function movementPressed(){
   return keys.has('w')||keys.has('a')||keys.has('s')||keys.has('d')||
          keys.has('arrowup')||keys.has('arrowdown')||keys.has('arrowleft')||keys.has('arrowright')||joy.len>0.2;
 }
+export const isSitting=()=>!!_sit;
 function updateSitting(dt,player){
   if(movementPressed()){_sit=null;return;}
   // freeze the player on the seat, hold a relaxed pose, drift the camera
@@ -1285,6 +1289,7 @@ function refreshToteBadge(){
   const b=getSave().bag;let n=0;for(const k in b)if(b[k]>0)n+=b[k];
   elToteN.textContent=n>9?'9+':String(n);
   elToteN.style.display=n>0?'flex':'none';
+  document.body.classList.toggle('hastote',n>0);   // touch HUD: the tote button appears with its first item
 }
 function toteNudge(){
   refreshToteBadge();
@@ -1582,7 +1587,7 @@ journalSection('dibs','dibs',()=>{
 
 // Bench sitting — one "sit for a bit" interaction per bench (framework demo).
 onWorldReady(()=>{
-  for(const b of CH.BENCHES)addInteraction({x:b.x,z:b.z,r:2.2,label:'sit for a bit',onUse:pl=>sitOnBench(b,pl)});
+  for(const b of CH.BENCHES)addSitSpot({x:b.x,z:b.z,ry:b.ry,y:b.y});
 });
 // pack-facing sit API: register a sittable spot anywhere (benches use the same
 // mechanism internally). s = {x,z,ry, y? (base height, e.g. a deck), r?, label?,
@@ -1590,8 +1595,10 @@ onWorldReady(()=>{
 // off it (079's sanctuary dib). Added because the alternative was packs patching
 // the returned handle's undocumented .onUse, which a future refactor would break.
 export function addSitSpot(s){
-  return addInteraction({x:s.x,z:s.z,r:s.r||2.2,label:s.label||'sit for a bit',
+  const h=addInteraction({x:s.x,z:s.z,r:s.r||2.2,label:s.label||'sit for a bit',
     onUse:pl=>{sitOnBench(s,pl);if(s.onSit)try{s.onSit(pl);}catch(e){console.warn('[framework] onSit error',e);}}});
+  h.sit=true;   // a seat is scenery with a verb: the pacing director does not count it as company
+  return h;
 }
 
 // wire the DOM once (index.html is fully parsed before any module runs).

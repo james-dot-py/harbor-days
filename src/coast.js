@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { scene, rng, rand, clamp, smooth, gmap, toon, bmat, curveMat, pip, WATER_Y, CURV } from './core.js';
+import { lawnMat } from './look.js';
 import * as CH from './data/chicago.js';
 
 // ------------------------ coast + land outline -------------------------
@@ -246,8 +247,12 @@ function livingWaterMat(baseHex,clip){
       '\tvec4 diffuseColor = vec4( wCol, opacity );');
     // glints: interference of three drifting sine fields; only the rare near-peak
     // survives the smoothstep -> sparse glitter. Added before fog so distance fades them.
+    // dusk on the water: at grazing angles the lake hands back the sky's peach
+    // (a cheap fresnel, no reflection pass), so far water glows and near stays teal.
     sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>',
-      'float g1 = sin(dot(vWc, vec2( 1.7, 0.9)) + uTime*1.3);\n'+
+      'float fr = 1.0 - max( dot( normalize( vViewPosition ), normal ), 0.0 );\n'+
+      '\tgl_FragColor.rgb += vec3( 0.34, 0.12, 0.10 ) * fr*fr*fr*fr;\n'+
+      '\tfloat g1 = sin(dot(vWc, vec2( 1.7, 0.9)) + uTime*1.3);\n'+
       '\tfloat g2 = sin(dot(vWc, vec2(-1.1, 1.9)) - uTime*1.0);\n'+
       '\tfloat g3 = sin(dot(vWc, vec2( 0.7,-1.3)) + uTime*0.7);\n'+
       '\tfloat glint = smoothstep(0.90, 1.0, (g1+g2+g3)*0.3333);\n'+
@@ -609,7 +614,7 @@ export function buildCoast(){
   // ------------------------------ ground --------------------------------
   function shapeFrom(pts){const s=new THREE.Shape();s.moveTo(pts[0][0],-pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],-pts[i][1]);s.closePath();return s}
   function flatShape(pts,y,mat){const g=new THREE.ShapeGeometry(shapeFrom(pts));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.y=y;return m}
-  scene.add(flatShape(LAND,0,toon(0x7ecb6f)));
+  scene.add(flatShape(LAND,0,lawnMat()));
 
   const wgeo=new THREE.PlaneGeometry(CH.WATER.size,CH.WATER.size,CH.WATER.seg,CH.WATER.seg);wgeo.rotateX(-Math.PI/2);
   // per-vertex shore distance (world xz) -> banded water color in the shader
@@ -657,7 +662,8 @@ export function buildCoast(){
       pos.setY(i,h===null?(wz>CH.DOG_BEACH.bounds.z1?CH.DOG_BEACH.slope.depth-0.3:0):h+0.03);
     }
     g.computeVertexNormals();
-    const m=new THREE.Mesh(g,toon(0xf0e2bd,{}));m.position.set(cx,0,cz);scene.add(m);
+    // golden, a step under the white dog (was 0xf0e2bd: white on white)
+    const m=new THREE.Mesh(g,toon(0xe3cc98,{}));m.position.set(cx,0,cz);scene.add(m);
 
     // cove SKIRT: a vertical ribbon down the cove's landward arc (the LAND
     // polygon's own points) sealing the y=0 land edge to the dipping sand and
@@ -717,7 +723,7 @@ export function buildCoast(){
   // them) — NO shared rng, NO new InstancedMesh bucket, NO change to any pre-112
   // view (the whole block sits z>408, past the fog from every existing waypoint).
   {
-    const lpGreen=toon(0x7ecb6f);   // the LAND park green
+    const lpGreen=lawnMat();   // the LAND park green
     const ws=shapeFrom(CH.LP_LAND_WEST);   // west park...
     // ...minus the Diversey lagoon AND (117) South Pond — both punched as HOLES
     // in the same green (note the -z negation shapeFrom uses; neither polygon
@@ -968,7 +974,7 @@ export function buildCoast(){
   // doesn't fit, skip it. Pure geometry AFTER all rand draws — the tree
   // POST-filter analog for ground discs, zero world-rng impact.
   {
-    const G=CH.GRASS_PATCHES,pm=bmat(G.color);
+    const G=CH.GRASS_PATCHES,pm=toon(G.color);   // lit like the lawn it lies on (was unlit: it glowed once the light was graded)
     const inst=new THREE.InstancedMesh(new THREE.CircleGeometry(1,G.segs),pm,G.count);
     const M=new THREE.Matrix4(),Q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)),S=new THREE.Vector3(),V=new THREE.Vector3();
     const rimFits=(x,z,rx,rz)=>{
@@ -996,5 +1002,6 @@ export function buildCoast(){
     }
     inst.count=placed;
     inst.instanceMatrix.needsUpdate=true;scene.add(inst);
+    inst.visible=false;   // superseded by lawnMat()'s own tone drift (look.js): flat ovals would sit on top of it. Built anyway — the rand() draws above are load-bearing
   }
 }

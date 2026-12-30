@@ -200,6 +200,10 @@ export function sRustle(){if(!actx)return;
   noiseHit(actx.currentTime,0.16,'lowpass',freq,0.7,0.05);
   _rustleDbg.n++;_rustleDbg.freq=freq;_rustleDbg.t=actx.currentTime;
 }
+// a knot of small birds lifting off the lawn: a dozen soft wingbeats, thinning
+export function sFlutter(){if(!actx)return;const t=actx.currentTime;
+  for(let i=0;i<13;i++)noiseHit(t+i*0.042+Math.random()*0.014,0.05,'bandpass',820+Math.random()*520,1.1,0.075*(1-i/15),(Math.random()-0.5)*0.7);
+}
 function sGull(){if(!actx)return;const t=actx.currentTime;
   for(let i=0;i<2;i++){
     const o=actx.createOscillator(),g=actx.createGain();

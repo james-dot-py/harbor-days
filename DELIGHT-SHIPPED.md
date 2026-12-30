@@ -822,3 +822,13 @@ cut becomes a revert task.
   lore: Monty & Rose 2019, Imani coming back, Searocket's four chicks; the
   cell-A placard cycles honest plover facts. — Montrose reserve cell A —
   src/packs/montrose-reserve.js monitors + placard interaction — task 129
+- THE EVENING GOT ITS LIGHT. One low sun over the city, real shadows stretching east
+  toward the lake, grass that parts around your feet and leans when a gust rolls
+  through, mown stripes on Marovitz. The white dog on the dog beach is visible for
+  the first time.
+- SMALL NEIGHBORS. Go a little while without meeting anyone and someone turns up: a
+  cottontail who sits up, reconsiders, and bolts; sparrows that lift off all at once;
+  monarchs crossing your path. No prompt, no dibs, no journal line. They live here.
+- EVERY BENCH IS A BENCH. The 44 green trail benches were set dressing. Sit on any of
+  them, the camera eases back to the horizon, and after a moment the whole HUD leaves
+  you alone with it.

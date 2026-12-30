@@ -800,6 +800,36 @@
     body.touch .avblurb{margin:1px 0 6px;font-size:11px;min-height:26px}
     body.touch .avok{font-size:14px;padding:9px 26px;min-height:44px}
   }
+
+  /* ---------- the quieter HUD (src/hud.js) — LAST, so it wins on equal specificity ----------
+     Controls arrive when they first mean something; seated, everything leaves. */
+  #btnMore{display:none}
+  body.touch:not(.playing) :is(#btnJump,#btnType,#btnFire,#btnJournal,#btnTote,#jghost,#btnMore){display:none !important}   /* nothing behind the title card */
+  body.hudcalm:not(.hasfw) #pill,body.hudcalm:not(.hasfw) #btnType{display:none !important}
+  body.hudcalm:not(.hasfw) #dibs{top:calc(14px + var(--sat))}
+  body.hudcalm:not(.hasfw) #dibsPop{top:calc(53px + var(--sat))}
+  body.touch.hudcalm:not(.hastote) #btnTote{display:none}
+  @media (orientation:portrait){
+    /* a glanceable map: the full city map is one tap away */
+    body.touch.hudcalm #mini:not(.min){width:112px;height:152px;top:calc(12px + var(--sat));right:calc(12px + var(--sar))}
+    body.touch.hudcalm #mini:not(.min) #mmt{top:-6px;right:-6px;font-size:12px;box-shadow:none;
+      background:radial-gradient(circle,rgba(253,246,230,.92) 0 11px,transparent 11.5px)}
+    body.touch.hudcalm #btnJournal{top:calc(176px + var(--sat))}
+    body.touch.hudcalm #btnMore{display:flex;position:fixed;right:calc(14px + var(--sar));top:calc(228px + var(--sat));width:44px;height:44px;border-radius:50%;
+      align-items:center;justify-content:center;font-size:22px;font-weight:700;line-height:1;z-index:21;color:var(--ink);background:rgba(253,246,230,.8);
+      box-shadow:0 4px 0 rgba(122,62,44,.2);border:none;padding:0}
+    body.touch.hudcalm #btnTote{top:calc(280px + var(--sat))}
+    body.touch.hudcalm:not(.moreopen) #btnHelp,body.touch.hudcalm:not(.moreopen) #btnKofi,body.touch.hudcalm:not(.moreopen) #btnSettings{display:none !important}
+    body.touch.hudcalm #btnHelp,body.touch.hudcalm #btnKofi,body.touch.hudcalm #btnSettings{top:calc(228px + var(--sat));animation:moreIn .18s ease both}
+    body.touch.hudcalm #btnSettings{right:calc(66px + var(--sar))}
+    body.touch.hudcalm #btnHelp{right:calc(118px + var(--sar))}
+    body.touch.hudcalm #btnKofi{right:calc(170px + var(--sar))}
+    body.touch.moreopen #btnMore{background:#5db06b;color:#fff}
+  }
+  @keyframes moreIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+  #pill,#dibs,#mini,#btnFire,#btnType,#btnJump,#btnJournal,#btnMore,#btnTote,#btnHelp,#btnKofi,#btnSettings,#mark{transition:opacity .9s ease}
+  body.resting #pill,body.resting #dibs,body.resting #mini,body.resting #btnFire,body.resting #btnType,body.resting #btnJump,body.resting #btnJournal,
+  body.resting #btnMore,body.resting #btnTote,body.resting #btnHelp,body.resting #btnKofi,body.resting #btnSettings,body.resting #mark{opacity:0}
 </style>
 </head>
 <body>
@@ -818,7 +848,7 @@
 <div class="pill" id="pill" style="display:none"><span class="dot" id="pdot"></span><span id="pname">Peony</span><span class="key" id="pkey">1&ndash;4</span></div>
 <div id="hint" style="display:none"></div>
 <div id="banner"><span class="z">now entering</span><span id="bname"></span></div>
-<div id="mark">ope! &middot; v0.9</div>
+<div id="mark">ope! &middot; v0.10</div>
 <div id="audiodbg"></div>
 <div id="mini" style="display:none"><canvas id="mmc" width="304" height="412"></canvas><button id="mmt">&#9662;</button></div>
 <div id="jzone"><div id="stick"><div id="nub"></div></div></div>
@@ -835,6 +865,7 @@
 <div id="pwrmeter"><div id="pwrfill"></div></div>
 <div id="toast"><span class="tsp">&#10024;</span><div class="ttext"><div id="toastMain"></div><div id="toastSub"></div></div></div>
 <div id="journal"><div class="jcard"><button id="journalClose">&times;</button><h1 class="jtitle">Journal</h1><div id="journalBody"></div></div></div>
+<button id="btnMore" aria-label="more" aria-expanded="false">&#8943;</button>
 <button id="btnHelp">?</button>
 <a id="btnKofi" href="https://ko-fi.com/jimbobuildsope" target="_blank" rel="noopener" aria-label="Support development on Ko-fi" title="Support development">&hearts;</a>
 <button id="btnSettings" aria-label="Settings" title="Settings">&#9881;&#65039;</button>
