@@ -1,5 +1,9 @@
 # AUTOPILOT.md — Harbor Days autonomous build system
 
+> **Historical build spec (July 2026).** Where it disagrees with `CLAUDE.md`,
+> `autopilot/iteration.md` or `autopilot/run.mjs`, they win. Known drift: storage is
+> allowed through `src/store.js` (§3), and greens deploy to main automatically (§1a).
+
 Handoff spec for Claude Code. Execute the phases in §9 in order. This document is
 built on the existing repo (shot.mjs, act.mjs, walkprobe.mjs, URL-param debug
 surface, /verify, baseline.png, the working doctrine). Extend those components.

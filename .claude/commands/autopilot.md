@@ -1,9 +1,10 @@
 Launch the Harbor Days autopilot control panel.
 
-Run it DETACHED so it outlives this session (PowerShell):
+Run it DETACHED from the root of the autopilot worktree so it outlives this session
+(PowerShell):
 
 ```powershell
-Start-Process node -ArgumentList "autopilot\gui.mjs" -WorkingDirectory "C:\Users\James.Friedman\Downloads\harbor-days-autopilot" -WindowStyle Hidden
+Start-Process node -ArgumentList "autopilot\gui.mjs" -WorkingDirectory (Get-Location) -WindowStyle Hidden
 ```
 
 It binds 127.0.0.1:4599 (auto-increments if busy) and opens the browser itself.
