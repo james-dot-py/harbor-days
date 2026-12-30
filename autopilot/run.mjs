@@ -202,7 +202,7 @@ function turnBudget(taskFile, planner) {
 // Fable runs dry again the loop no longer parks good tasks — it arms the
 // FABLE-OUT sentinel, re-runs the task on Opus 5 with NO strike, and retries
 // Fable automatically 12h later.
-const MODEL_IDS = { fable: 'claude-fable-5', opus: 'claude-opus-5', kimi: 'kimi-k3' };   // opus alias bumped 4.8 -> 5 (owner 2026-07-24, Opus 5 launch day: same $5/$25, better). 'opus4' kept as an escape hatch below.
+const MODEL_IDS = { fable: 'claude-fable-5-2', opus: 'claude-opus-5-6', kimi: 'kimi-k3' };   // opus alias bumped 4.8 -> 5 (owner 2026-07-24, Opus 5 launch day: same $5/$25, better). 'opus4' kept as an escape hatch below.
 const MODEL_ALIASES = { opus4: 'claude-opus-4-8', opus5: 'claude-opus-5' };
 const SUBAGENT_MODEL = MODEL_IDS.opus;   // executor subagents, on every model
 const DEFAULT_MODEL = MODEL_IDS.fable;   // planner + untyped sign-offs = taste-critical

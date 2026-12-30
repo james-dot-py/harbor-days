@@ -20,7 +20,7 @@ palette, landmark relationship) and how to fix it. Vagueness fails.
   the shot; call out unreadable, stretched, or overflowing text.
 - **Rounded, instanced, low-draw-call geometry.** Repeated objects are single
   InstancedMeshes bucketed per color (r128 toon ignores per-instance setColorAt).
-  Draw calls ≤ ~480 worst case. Flag anything that looks like per-object meshes.
+  Draw calls within `tools/budgets.json`. Flag anything that looks like per-object meshes.
 - **Faithfulness.** Real street topology and landmark relationships preserved; the 3–5
   signature landmarks present and correctly placed relative to each other; neighborhood
   texture (housing era/style, plausible businesses) correct. No relocated landmarks, no
